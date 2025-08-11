@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Міста України</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      padding: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #ccc;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #0057b8;
+      color: #fff;
+    }
+
+    th > div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    select {
+      margin-top: 4px;
+      font-size: 14px;
+      padding: 4px;
+    }
+
+    tr:hover {
+      background-color: #f5faff;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Таблиця міст України з географічними даними</h2>
+
+<table id="cityTable">
+  <thead>
+    <tr>
+      <th>
+        <div>
+          Ранг
+          <select data-column="rank">
+            <option value="">--</option>
+            <option value="asc">За зростанням</option>
+            <option value="desc">За спаданням</option>
+          </select>
+        </div>
+      </th>
+      <th>
+        <div>
+          Назва міста
+          <select data-column="name">
+            <option value="">--</option>
+            <option value="asc">За алфавітом</option>
+            <option value="desc">Проти алфавіту</option>
+          </select>
+        </div>
+      </th>
+      <th>
+        <div>
+          Довгота
+          <select data-column="longitude">
+            <option value="">--</option>
+            <option value="asc">Менше</option>
+            <option value="desc">Більше</option>
+          </select>
+        </div>
+      </th>
+      <th>
+        <div>
+          Широта
+          <select data-column="latitude">
+            <option value="">--</option>
+            <option value="asc">Менше</option>
+            <option value="desc">Більше</option>
+          </select>
+        </div>
+      </th>
+      <th>
+        <div>
+          Висота (м)
+          <select data-column="elevation">
+            <option value="">--</option>
+            <option value="asc">Менше</option>
+            <option value="desc">Більше</option>
+          </select>
+        </div>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Дані будуть вставлені тут -->
+  </tbody>
+</table>
+
+<script>
+  let cities = [];
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const response = await fetch("cities.json");
+    cities = await response.json();
+    renderTable(cities);
+
+    // Призначити обробники для select
+    document.querySelectorAll("select[data-column]").forEach(select => {
+      select.addEventListener("change", () => {
+        const column = select.getAttribute("data-column");
+        const direction = select.value;
+
+        if (direction) {
+          sortTable(column, direction);
+        } else {
+          renderTable(cities); // без сортування — оригінальний порядок
+        }
+
+        // Скинути всі інші select
+        document.querySelectorAll("select[data-column]").forEach(s => {
+          if (s !== select) s.value = "";
+        });
+      });
+    });
+  });
+
+  function renderTable(data) {
+    const tbody = document.querySelector("#cityTable tbody");
+    tbody.innerHTML = "";
+    data.forEach(city => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${city.rank}</td>
+        <td>${city.name}</td>
+        <td>${city.longitude}</td>
+        <td>${city.latitude}</td>
+        <td>${city.elevation}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function sortTable(column, direction) {
+    const isNumeric = typeof cities[0][column] === "number";
+
+    const sorted = [...cities].sort((a, b) => {
+      let valA = a[column];
+      let valB = b[column];
+
+      if (!isNumeric) {
+        valA = valA.toString().toLowerCase();
+        valB = valB.toString().toLowerCase();
+      }
+
+      if (valA < valB) return direction === "asc" ? -1 : 1;
+      if (valA > valB) return direction === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    renderTable(sorted);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+[
+  { "rank": 1, "name": "Київ", "longitude": 30.5238, "latitude": 50.4501, "elevation": 179 },
+  { "rank": 2, "name": "Харків", "longitude": 36.2304, "latitude": 49.9935, "elevation": 152 },
+  { "rank": 3, "name": "Одеса", "longitude": 30.7233, "latitude": 46.4825, "elevation": 50 },
+  { "rank": 4, "name": "Львів", "longitude": 24.0316, "latitude": 49.8397, "elevation": 296 },
+  { "rank": 5, "name": "Дніпро", "longitude": 35.0458, "latitude": 48.4647, "elevation": 155 }
+]
